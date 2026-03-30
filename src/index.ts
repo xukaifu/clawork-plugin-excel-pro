@@ -26,15 +26,16 @@ import {
   validateEnum,
   validatePath,
 } from "./applescript.js";
+import { advancedModule } from "./advanced.js";
+import { powerModule } from "./power.js";
 
 // ─── Progressive Disclosure State ───────────────────────────────────
 
 const enabledModules = new Set<string>();
-const moduleLoaders: Record<string, () => Promise<ToolModule>> = {
-  advanced: async () => (await import("./advanced.js")).advancedModule,
-  power: async () => (await import("./power.js")).powerModule,
+const moduleRegistry: Record<string, ToolModule> = {
+  advanced: advancedModule,
+  power: powerModule,
 };
-const loadedModules: Record<string, ToolModule> = {};
 
 // ─── Core Tool Definitions ──────────────────────────────────────────
 
@@ -490,9 +491,9 @@ const coreHandlers: Record<string, ToolHandler> = {
 const metaHandlers: Record<string, ToolHandler> = {
   async list_modules() {
     const lines: string[] = [];
-    for (const name of Object.keys(moduleLoaders)) {
+    for (const name of Object.keys(moduleRegistry)) {
       const status = enabledModules.has(name) ? "enabled" : "disabled";
-      const toolCount = enabledModules.has(name) ? loadedModules[name].definitions.length : "?";
+      const toolCount = moduleRegistry[name].definitions.length;
       let desc = "";
       if (name === "advanced") desc = "Formatting, sorting, filtering, conditional formats, data validation";
       if (name === "power") desc = "Pivot tables, VBA macros, templates, cross-workbook sync, batch ops";
@@ -507,13 +508,12 @@ const metaHandlers: Record<string, ToolHandler> = {
       return ok(`Module '${moduleName}' is already enabled.`);
     }
     try {
-      const loader = moduleLoaders[moduleName];
-      if (!loader) return fail(`Unknown module: ${moduleName}`);
-      loadedModules[moduleName] = await loader();
+      const mod = moduleRegistry[moduleName];
+      if (!mod) return fail(`Unknown module: ${moduleName}`);
       enabledModules.add(moduleName);
       // Notify client to re-fetch tools list
       await server.notification({ method: "notifications/tools/list_changed" });
-      const count = loadedModules[moduleName].definitions.length;
+      const count = mod.definitions.length;
       return ok(`Module '${moduleName}' enabled. ${count} new tools are now available.`);
     } catch (e) {
       return fail(`Failed to enable module '${moduleName}': ${getErrorMessage(e)}`);
@@ -531,8 +531,8 @@ const server = new Server(
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   const tools: ToolDef[] = [...metaDefinitions, ...coreDefinitions];
   for (const name of enabledModules) {
-    if (loadedModules[name]) {
-      tools.push(...loadedModules[name].definitions);
+    if (moduleRegistry[name]) {
+      tools.push(...moduleRegistry[name].definitions);
     }
   }
   return { tools };
@@ -550,7 +550,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   // Check loaded module handlers
   for (const name of enabledModules) {
-    const mod = loadedModules[name];
+    const mod = moduleRegistry[name];
     if (mod?.handlers[toolName]) return mod.handlers[toolName](args);
   }
 

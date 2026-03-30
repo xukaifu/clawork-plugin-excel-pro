@@ -4,16 +4,16 @@
   "description": "Enhanced Excel automation for macOS — for Claude Desktop, Clawork, and MCP clients",
   "type": "module",
   "scripts": {
-    "build": "tsc && node scripts/copy-assets.js",
+    "build": "node build.js && cp manifest.json dist/excel-pro/",
     "dev": "tsx src/index.ts",
     "test": "node scripts/test-auto.js",
-    "install-claude": "npm run build && node scripts/install-claude.js",
-    "install-clawork": "npm run build && node scripts/install-clawork.js"
+    "package": "npm run build && cd dist && COPYFILE_DISABLE=1 tar czf excel-pro-1.0.0.tgz excel-pro/"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.27.4",
     "tsx": "^4.19.0",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.8.0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.21.1"

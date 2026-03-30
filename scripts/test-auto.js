@@ -18,7 +18,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const serverPath = join(__dirname, "..", "dist", "server", "index.js");
+const serverPath = join(__dirname, "..", "dist", "excel-pro", "server", "index.js");
 const withExcel = process.argv.includes("--with-excel");
 
 let passed = 0;
