@@ -1,0 +1,16 @@
+{
+  "id": "excel-pro",
+  "name": "Excel Pro (macOS)",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Enhanced Excel automation — 40 tools with progressive disclosure (core/advanced/power)",
+  "author": "Kaifu",
+  "homepage": "https://github.com/xukaifu/clawork-plugin-excel",
+  "icon": "icon.png",
+  "platforms": ["darwin"],
+  "runtime": ["node"],
+  "mcp": {
+    "command": "node",
+    "args": ["server/index.js"]
+  }
+}

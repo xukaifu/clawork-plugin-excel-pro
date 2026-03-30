@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.3",
+  "name": "Excel Pro",
+  "display_name": "Excel Pro",
+  "version": "1.0.0",
+  "description": "Enhanced Excel automation for macOS — 40 tools across core, advanced, and power tiers with progressive disclosure",
+  "long_description": "A comprehensive Excel automation extension for macOS. Provides 40+ tools organized in three tiers: Core (workbook/sheet/cell management, charts, export), Advanced (formatting, sorting, filtering, conditional formats), and Power (pivot tables, VBA macros, templates, cross-workbook sync). Uses progressive disclosure to keep your context lean — only core tools load by default, unlock more with enable_module.\n\nRequires Microsoft Excel for Mac and macOS security permissions for automation.",
+  "author": {
+    "name": "Kaifu",
+    "url": "https://github.com/xukaifu"
+  },
+  "icon": "icon.png",
+  "tools": [
+    { "name": "list_modules", "description": "List available tool modules and their status" },
+    { "name": "enable_module", "description": "Enable additional tool modules (advanced, power)" },
+    { "name": "create_workbook", "description": "Create a new Excel workbook" },
+    { "name": "open_workbook", "description": "Open an existing Excel workbook" },
+    { "name": "save_workbook", "description": "Save the active workbook" },
+    { "name": "close_workbook", "description": "Close the active workbook" },
+    { "name": "list_workbooks", "description": "List all open workbooks" },
+    { "name": "list_sheets", "description": "List all sheet names" },
+    { "name": "add_sheet", "description": "Add a new sheet" },
+    { "name": "delete_sheet", "description": "Delete a sheet" },
+    { "name": "rename_sheet", "description": "Rename a sheet" },
+    { "name": "get_cell_value", "description": "Get the value of a cell" },
+    { "name": "set_cell_value", "description": "Set the value of a cell" },
+    { "name": "get_range_values", "description": "Get values from a range" },
+    { "name": "set_range_values", "description": "Set values for a range" },
+    { "name": "insert_formula", "description": "Insert a formula into a cell" },
+    { "name": "create_chart", "description": "Create a chart from data" },
+    { "name": "export_pdf", "description": "Export worksheet as PDF" }
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "HOME": "${HOME}"
+      }
+    }
+  },
+  "keywords": [
+    "microsoft", "excel", "office", "spreadsheet", "automation",
+    "macos-automation", "macos", "formatting", "pivot-table", "charts"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": ["darwin"],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}
